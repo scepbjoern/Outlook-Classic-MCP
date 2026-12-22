@@ -105,7 +105,7 @@ together for detail, update and delete calls. A moved exception keeps its
 original UTC start. Select `scope="series"` explicitly to act on the whole
 series. Older clients that submit a bare EntryID for a recurring write now
 receive an error. Single appointments keep their previous call format.
-The client previews the selected account, scope, times, changes and meeting
+By default the client previews the selected account, scope, times, changes and meeting
 impact for approval. [Selection examples and Outlook smoke-test matrix](docs/calendar-recurrence.md)
 
 ### Calendar availability
@@ -177,7 +177,9 @@ advertised by MCP `tools/list`. Multi-account profiles require a version 2 polic
 See the [configuration reference](docs/tool-configuration.md) for allowed
 groups/names, precedence, restrictive allowlists, startup errors and the
 [example policy for saving drafts with sending disabled](examples/config.example.json).
-For the one-time client confirmation and local save receipt, see
+For opt-in direct requests, protected changes and synthetic verification, see
+[Local approval workflow](docs/approval-workflow.md).
+For the default one-time client confirmation and local save receipt, see
 [Drafts with sending disabled](docs/tool-configuration.md#drafts-with-sending-disabled).
 
 ---

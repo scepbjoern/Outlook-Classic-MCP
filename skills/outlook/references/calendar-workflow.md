@@ -51,7 +51,7 @@ For a separate write-enabled session the operator can add **only** `outlook_crea
 >
 > **User:** Yes, create that appointment as shown.
 
-This is a sample interaction. Wait for the actual user's explicit reply to the preview or their one-time approval of the exact call. After a change, show the revised proposal. On refusal or silence, stop. Only after approval call `outlook_create_event` once with:
+This sample uses the default preview workflow. See the [opt-in workflow](../SKILL.md#approval-workflow) for eligible personal appointments. Wait for the actual user's explicit reply to the preview or their one-time approval of the exact call. After a change, show the revised proposal. On refusal or silence, stop. Only after approval call `outlook_create_event` once with:
 
 ```json
 {"store_id":"store-b","subject":"Focus block","start":"2026-11-24T10:00:00+01:00","end":"2026-11-24T10:30:00+01:00","sensitivity":2,"reminder_minutes":15}

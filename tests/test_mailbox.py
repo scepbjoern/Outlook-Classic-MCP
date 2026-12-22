@@ -67,12 +67,12 @@ def make_profile(names=("a", "b")):
     return namespace
 
 
-def registered(namespace, *, read=("a", "b"), write=("b",), privacy=None):
+def registered(namespace, *, read=("a", "b"), write=("b",), privacy=None, workflow="preview"):
     def addresses(names):
         return [name+"@example.test" for name in names]
     policy = parse_tool_policy(json.dumps({"version": 2, "accounts": {
         "read": addresses(read), "write": addresses(write),
-    }, "calendar_privacy": privacy if privacy is not None else {}}))
+    }, "approval_workflow": workflow, "calendar_privacy": privacy if privacy is not None else {}}))
     server, bridge = build_server(policy=policy)
     async def synthetic_call(function, *args, retry_on_disconnect=True, **kwargs):
         return function(None, namespace, *args, **kwargs)

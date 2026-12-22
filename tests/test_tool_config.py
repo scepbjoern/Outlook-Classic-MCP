@@ -202,3 +202,24 @@ def test_json_decoder_limits_are_config_errors(monkeypatch):
     with pytest.raises(ToolConfigError, match="Invalid JSON") as error:
         parse_tool_policy("{}")
     assert isinstance(error.value.__cause__, RecursionError)
+
+
+@pytest.mark.parametrize("invalid", [True, None, {}, "automatic"])
+def test_invalid_approval_workflow_fails_closed(invalid):
+    with pytest.raises(ToolConfigError, match="approval_workflow"):
+        parse_tool_policy(json.dumps({"approval_workflow": invalid}))
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+def test_published_approval_contract_matches_local_policy(explicit):
+    config = {"approval_workflow": "explicit_request"} if explicit else {}
+    server, _ = build_server(policy=parse_tool_policy(json.dumps(config)))
+    advertised = {tool.name: tool for tool in asyncio.run(server.list_tools())}
+    approval = advertised["outlook_apply_reminder_action"].inputSchema["properties"]["confirmed"]
+    if explicit:
+        assert "Approval workflow: explicit_request" in server.instructions
+        assert "protected rule wins" in server.instructions
+        assert "explicit_request" in json.dumps(approval)
+    else:
+        assert "Approval workflow: preview" in server.instructions
+        assert approval["type"] == "boolean"

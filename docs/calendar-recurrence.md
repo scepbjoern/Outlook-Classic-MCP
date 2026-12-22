@@ -40,7 +40,7 @@ cannot supply an original instant, the listed row has no actionable ID. Relist a
 a move between stores or a change of pattern. [Outlook GetOccurrence](https://learn.microsoft.com/en-us/office/vba/api/outlook.recurrencepattern.getoccurrence),
 [exception replacement time](https://learn.microsoft.com/en-us/office/client-developer/outlook/mapi/pidlidexceptionreplacetime-canonical-property)
 
-Before a write, preview the account, the single occurrence or the entire series,
+Under the default [approval workflow](approval-workflow.md), preview the account, the single occurrence or the entire series,
 the permitted original and current times, the proposed change and the impact on
 attendees. Obtain approval for that selection in the interactive client. A direct
 client with account write permission can invoke the tool without this interaction.

@@ -213,3 +213,16 @@ def test_folder_metadata_hides_raw_counts_under_exclude():
         "list_folders", max_depth=1, response_format="json", **SELECT)
     row, = folders["items"]
     assert row["item_count"] is None and row["unread_count"] is None
+
+
+@pytest.mark.parametrize(("status", "count", "personal"), [
+    (0, 0, True), (1, 0, False), (0, 1, False), (None, 0, False), (0, None, False),
+])
+def test_personal_appointment_requires_verified_detail(status, count, personal):
+    ns = make_profile()
+    event = appointment(ns)
+    event.Sensitivity = 0
+    event.MeetingStatus = status
+    event.Recipients.Count = count
+    detail = registered(ns)("get_event", **SELECT, entry_id=event.EntryID, response_format="json")
+    assert detail["personal_appointment"] is personal

@@ -100,4 +100,8 @@ def register_all(mcp, bridge, policy: ToolPolicy | None = None) -> None:
     effective_policy = policy if policy is not None else ToolPolicy()
     mailbox_bridge = _MailboxBridge(bridge, effective_policy)
     for group, mod in _GROUP_MODULES.items():
-        mod.register(_PolicyToolRegistration(mcp, group, effective_policy), mailbox_bridge)
+        registration = _PolicyToolRegistration(mcp, group, effective_policy)
+        if mod is reminders:
+            mod.register(registration, mailbox_bridge, workflow=effective_policy.approval_workflow)
+        else:
+            mod.register(registration, mailbox_bridge)

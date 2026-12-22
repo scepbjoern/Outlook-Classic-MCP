@@ -106,9 +106,12 @@ def _event_summary(ev: Any, sensitivity: int | None) -> dict[str, Any]:
 
 def _event_full(ev: Any, sensitivity: int | None) -> dict[str, Any]:
     reminder_set = _safe_get(ev, "ReminderSet")
+    meeting_status = _safe_get(ev, "MeetingStatus")
+    recipients = _safe_get(ev, "Recipients")
+    count = _safe_get(recipients, "Count")
     attendees = []
-    if _safe_get(ev, "Recipients"):
-        for r in ev.Recipients:
+    if recipients:
+        for r in recipients:
             attendees.append(
                 {
                     "name": _safe_get(r, "Name"),
@@ -121,6 +124,8 @@ def _event_full(ev: Any, sensitivity: int | None) -> dict[str, Any]:
         **_event_summary(ev, sensitivity),
         "body": _safe_get(ev, "Body", ""),
         "attendees": attendees,
+        "personal_appointment": (type(meeting_status) is int and meeting_status == 0
+                                 and type(count) is int and count == 0 and not attendees),
         "reminder_minutes": _safe_get(ev, "ReminderMinutesBeforeStart"),
         "reminder_set": reminder_set if type(reminder_set) is bool else None,
         "categories": _safe_get(ev, "Categories", ""),
