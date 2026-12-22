@@ -77,17 +77,33 @@ def test_needs_read_and_write(profile, tool, fields, read, write):
     draft.Save.assert_not_called()
 
 
+@pytest.mark.parametrize("default,selected", [(0, 1), (1, 0)])
+@pytest.mark.parametrize("tool,fields", [
+    ("draft_reply", {}), ("draft_reply", {"reply_all": True}),
+    ("draft_forward", {"to": ["a@example.test"]}),
+])
+def test_nondefault_store_rejected_before_source_lookup(profile, default, selected, tool, fields):
+    ns, source, draft, _ = profile
+    ns.DefaultStore = ns.Stores[default]
+    invoke = registered(ns, read=("a", "b"), write=("a", "b"))
+    with pytest.raises(Exception, match="outside the profile's default store"):
+        invoke(tool, store_id=ns.Stores[selected].StoreID, entry_id="source", body="note", **fields)
+    ns.GetItemFromID.assert_not_called()
+    for store in ns.Stores:
+        store.GetDefaultFolder.assert_not_called()
+    assert source.method_calls == []
+    assert draft.method_calls == []
+
+
 @pytest.mark.parametrize("problem,error", [
-    ("nondefault", "default store"), ("source_id", "different source"),
+    ("source_id", "different source"),
     ("source_store", "outside the selected store"), ("source_class", "different type"),
     ("draft_store", "outside the selected store"), ("draft_folder", "Drafts folder"),
     ("submitted", "unsent mail"), ("rtf", "body format"), ("existing", "new response"),
 ])
 def test_rejects_unverified_target_before_save(profile, problem, error):
     ns, source, draft, saved = profile
-    if problem == "nondefault":
-        ns.DefaultStore = ns.Stores[0]
-    elif problem == "source_id":
+    if problem == "source_id":
         source.EntryID = "other"
     elif problem == "source_store":
         source.Parent.StoreID = "store-a"
