@@ -48,7 +48,7 @@ Update and delete call Outlook's native Save and Delete on the selected appointm
 
 `outlook_reply_mail` doesn't have a `save_only` flag. It sends.
 
-Use the advertised native draft tool after preview and approval:
+Use the advertised dedicated reply-draft tool for a native reply. If unavailable, explain the limitation. If the user requests a standalone draft, build a new message from the verified sender and original subject under the active draft approval workflow.
 
 ```
 outlook_draft_reply(store_id=store, entry_id=original.entry_id, body=your_reply)

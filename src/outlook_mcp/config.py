@@ -103,6 +103,7 @@ class ToolPolicy:
     disabled_tools: frozenset[str] = field(default_factory=frozenset)
     accounts: AccountPolicy | None = None
     calendar_privacy: CalendarPrivacy = field(default_factory=CalendarPrivacy)
+    approval_workflow: str = "preview"
 
     def allows(self, group: str, name: str) -> bool:
         if group not in TOOL_GROUPS or name not in TOOL_GROUPS[group]:
@@ -200,10 +201,13 @@ def parse_tool_policy(raw: str) -> ToolPolicy:
         raise
     except (ValueError, RecursionError) as exc:
         raise ToolConfigError(f"Invalid JSON configuration: {exc}") from exc
-    root = _object(data, "config", {"version", "tools", "accounts", "calendar_privacy"})
+    root = _object(data, "config", {"version", "tools", "accounts", "calendar_privacy", "approval_workflow"})
     version = root.get("version", 1)
     if type(version) is not int or version not in (1, 2):
         raise ToolConfigError("config.version must be 1 or 2")
+    workflow = root.get("approval_workflow", "preview")
+    if workflow not in ("preview", "explicit_request"):
+        raise ToolConfigError("approval_workflow must be preview or explicit_request")
     account_policy = None
     if version == 2:
         accounts = _object(root.get("accounts"), "accounts", {"read", "write"})
@@ -226,6 +230,7 @@ def parse_tool_policy(raw: str) -> ToolPolicy:
         enabled_tools=enabled_tools,
         disabled_tools=disabled_tools or frozenset(),
         accounts=account_policy,
+        approval_workflow=workflow,
         calendar_privacy=_calendar_privacy(root.get("calendar_privacy", {}), version),
     )
 

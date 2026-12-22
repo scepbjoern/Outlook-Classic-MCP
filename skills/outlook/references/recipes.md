@@ -2,7 +2,7 @@
 
 Worked examples for common multi-step Outlook workflows. Each recipe shows the *order of tool calls*, what to extract from each return, and where the user-confirmation moment goes.
 
-Begin each recipe with tool discovery and account selection as described in the [skill](../SKILL.md). In the abbreviated calls below, `store` is the authorized StoreID selected for this request. Confirm the actual target and payload before every write, including saving a draft or attachment. Only retrieve content that the user's request and provider boundary allow.
+Begin each recipe with tool discovery and account selection as described in the [skill](../SKILL.md). In the abbreviated calls below, `store` is the authorized StoreID selected for this request. Verify the actual target and payload before every write and use the active [approval workflow](../SKILL.md#approval-workflow). Only retrieve content that the user's request and provider boundary allow.
 
 For a complete read-only calendar policy, redacted results and a client-confirmed write, use the [calendar walkthrough](calendar-workflow.md).
 
@@ -53,14 +53,14 @@ Use `since` if the user wants only today: `since="<today>T00:00:00"`.
 3. outlook_get_mail(store_id=store, entry_id=<id>, include_body=true, response_format="json")
    → read the full body so the reply is on-topic.
 4. Draft the reply text yourself, grounded in step 3's body.
-5. Preview the selected account, original message, reply recipients, attachments and reply text.
-6. After approval to save it once:
+5. Verify the selected account, original message, reply recipients, attachments and reply text.
+6. Follow the active approval workflow, then save once in the default delivery store:
    outlook_draft_reply(store_id=store, entry_id=<id>, body=<draft>)
 ```
 
 Why step 3: list/search results carry only a 200-character preview. Replying off the preview produces vague, generic responses.
 
-Offer only actions advertised by the current connection. With the draft-only policy, show the complete proposed message and ask to save it in the selected account's Drafts folder.
+Offer only actions advertised by the current connection. Use the active workflow for a requested draft save. Use a dedicated draft-only reply/forward tool for a native reply/forward draft when advertised.
 
 ## 3. Reply-all with an attachment
 
@@ -203,7 +203,7 @@ If the user prefers a count, use `occurrences` instead of `end_date`. Omit both 
 ```
 1. outlook_list_events(store_id=store, ...) → select the occurrence and copy its target fields
 2. outlook_get_event(store_id=<store>, entry_id=<id>, scope="occurrence", original_start=<original slot>)
-3. Preview the account, occurrence, old and new times and meeting impact. Wait for approval.
+3. Preview the account, occurrence, old and new times and meeting impact. Use the active approval workflow.
 4. outlook_update_event(store_id=store,
       entry_id=<id>, scope="occurrence", original_start=<original slot>,
       start="<new start>",

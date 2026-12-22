@@ -362,3 +362,28 @@ def test_parent_collection_survives_recheck_and_snooze():
     plan = preview(call, action="snooze", delay_minutes=1440)
     apply(call, plan)
     selected.Snooze.assert_called_once()
+
+
+def test_explicit_request_requires_opt_in_and_consumes_verified_preview():
+    selected = alert("selected")
+    _, default = profile(selected)
+    receipt = preview(default)
+    with pytest.raises(Exception, match="confirmed"):
+        apply(default, receipt, confirmed="explicit_request")
+    selected.Dismiss.assert_not_called()
+
+    _, direct = profile(selected, write=("a", "b"), workflow="explicit_request")
+    receipt = preview(direct)
+    with pytest.raises(Exception, match="confirmation"):
+        apply(direct, receipt, confirmed="explicit_request", store_id="store-a")
+    selected.Dismiss.assert_not_called()
+    receipt = preview(direct)
+    selected.Item.Subject = "changed"
+    with pytest.raises(Exception, match="Refresh"):
+        apply(direct, receipt, confirmed="explicit_request")
+    selected.Dismiss.assert_not_called()
+    receipt = preview(direct)
+    apply(direct, receipt, confirmed="explicit_request")
+    with pytest.raises(Exception, match="confirmation"):
+        apply(direct, receipt, confirmed="explicit_request")
+    selected.Dismiss.assert_called_once_with()

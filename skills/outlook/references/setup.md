@@ -36,7 +36,7 @@ In the user-local `opencode.json`, OpenCode V2 groups named servers under `mcp.s
 
 ### Example for Codex
 
-In the user's `config.toml`, use the installed fork and policy. The per-tool setting below requests interactive approval when the create tool is enabled. Select human review for that call.
+For the default preview workflow, in the user's `config.toml`, use the installed fork and policy. The per-tool setting below requests interactive approval when the create tool is enabled. Select human review for that call.
 
 ```toml
 [mcp_servers.outlook]

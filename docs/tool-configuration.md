@@ -1,5 +1,7 @@
 # Local MCP tool configuration
 
+For the optional client-directed write policy, see [Approval workflow](approval-workflow.md).
+
 By default, the server exposes all 38 Outlook tools. To restrict which MCP
 operations are advertised and callable, create a **local user-specific JSON**
 configuration file. No repository configuration is required.
@@ -160,7 +162,7 @@ Only the named account has write access. After restarting the server and
 reconnecting, verify those two names with `tools/list`. Send, reply and
 forward are unavailable even to a caller using their names directly.
 
-Configure the interactive client to prompt for each `outlook_draft_mail` call.
+For the default preview workflow, configure the interactive client to prompt for each `outlook_draft_mail` call.
 For Codex, set `approval_mode = "prompt"` under
 `[mcp_servers.outlook.tools.outlook_draft_mail]` for a server named `outlook`.
 Show the account, To/Cc/Bcc, subject, body, attachments and any formatting,

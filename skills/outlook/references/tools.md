@@ -78,8 +78,7 @@ Fetch the body, all headers, and the attachment manifest for one mail. Read-only
 Save one new message in the selected account's Drafts folder. Uses the
 composition fields in the table below, except `save_only`. The optional
 `signature=true` appends the account's default Outlook signature. The
-selected account requires write permission. The client previews the exact
-message and obtains one-time approval to save. The local receipt contains
+selected account requires write permission. Use the active [approval workflow](../SKILL.md#approval-workflow) for the exact draft. The local receipt contains
 `status: "saved_to_drafts"`, `local_outcome: "saved"`, `entry_id`, `store_id`,
 `subject` and `exchange_sync: "unverified"`.
 
@@ -87,7 +86,7 @@ message and obtains one-time approval to save. The local receipt contains
 
 Native response drafts support the profile's default delivery store. Both require the source message's `store_id` and `entry_id` and read/write access to that store. An optional `account` must identify the same store. For a reply, supply plain-text `body` and optional `reply_all` (default false). For a forward, supply a nonempty `to` list, optional `cc` and optional plain-text `body`. Use exact SMTP addresses in multi-account profiles. Outlook creates the response with its native conversation, quote and attachments. A note can be prepended to plain text or HTML. Other body formats support an empty note.
 
-Preview the source, recipients, included attachments and new text for one-time approval. The local draft receipt includes `source_entry_id`, the draft's own `entry_id`, `store_id`, `subject`, `sent: false`, `status: "saved_to_drafts"`, `local_outcome: "saved"` and `exchange_sync: "unverified"`. If verification after saving fails, inspect the selected Drafts folder before any new attempt.
+Verify the source, recipients, included attachments and new text under the active [approval workflow](../SKILL.md#approval-workflow). The local draft receipt includes `source_entry_id`, the draft's own `entry_id`, `store_id`, `subject`, `sent: false`, `status: "saved_to_drafts"`, `local_outcome: "saved"` and `exchange_sync: "unverified"`. If verification after saving fails, inspect the selected Drafts folder before any new attempt.
 
 ### `outlook_send_mail`
 
@@ -107,7 +106,7 @@ Compose and send a new mail, or save it to Drafts. Has external side effect.
 
 **Returns** (sent): `{ status: "sent", to, cc, bcc, subject }`. (Drafts): `{ status: "saved_to_drafts", entry_id, subject }`.
 
-Always confirm the recipient list and subject with the user before calling this tool unless they have explicitly authorized you to send.
+Obtain separate approval of the exact message and recipients before dispatch.
 
 ### `outlook_reply_mail`
 
@@ -123,7 +122,7 @@ Reply (or reply-all) to an existing mail. The original message is appended below
 
 **Returns**: `{ status: "sent", reply_all, in_reply_to, subject }`.
 
-This sends immediately. To save a native reply for review, use `outlook_draft_reply` after confirmation.
+This sends immediately. To save a native reply for review, use `outlook_draft_reply` under the active approval workflow.
 
 ### `outlook_forward_mail`
 
@@ -234,7 +233,7 @@ List calendar events in a date range, including expanded recurring instances.
 Every permitted list and detail row includes the selected item's stored `busy_status`. The values are 0 Free, 1 Tentative, 2 Busy, 3 Out of office and 4 Working elsewhere. A missing, unreadable or invalid native value is JSON `null` (unknown). An occurrence or exception can differ from its master and neighbours.
 
 The native Outlook levels are Normal (0), Personal (1), Private (2) and Confidential (3).
-These fields describe full rows. By default a Private or unclassified row contains only `subject: "Appointment"`, `start`, `end` and `busy_status`. Under `exclude`, it is omitted. With `full`, confirmed Private appointments can include identifying fields. A custom color category named “Privat” is independent of the native marker.
+Full event detail includes `personal_appointment`. Only true establishes a native non-meeting with a verified empty recipient collection. These fields describe full rows. By default a Private or unclassified row contains only `subject: "Appointment"`, `start`, `end` and `busy_status`. Under `exclude`, it is omitted. With `full`, confirmed Private appointments can include identifying fields. A custom color category named “Privat” is independent of the native marker.
 
 ### `outlook_get_event`
 
@@ -279,7 +278,7 @@ Create a calendar event or meeting invite. **Adding any attendee turns this into
 
 Protected appointment actions return status only. A `busy_only` create adds the four availability fields. Other protected appointment writes return only status.
 
-Confirm attendee list, times, recurrence and any explicitly selected sensitivity with the user before calling.
+Check times, recurrence and sensitivity against the request. Invitations always require separate approval.
 
 ### `outlook_update_event`
 
@@ -390,7 +389,7 @@ In a single-account, single-store profile, resolve a display name, alias, or add
 
 ### Individual reminders
 
-Use `outlook_list_reminders(all_readable=true)` for a combined overview. If the user names one account, pass that account or StoreID instead. Each row identifies its originating store; pass that store explicitly for preview and confirmation. Report the coverage and follow `next_offset`. The default shows visible alerts. Use `mode="all"` to also inspect snoozed and scheduled alerts. Only a non-null `selection` can be previewed. Pass it to `outlook_preview_reminder_action` with the same store and `action="dismiss"` or `action="snooze"`. For snooze supply `delay_minutes` or `until_local` with offset. Present the returned reminder, action, account and target to the user and wait. Only a new affirmative reply authorizes `outlook_apply_reminder_action` with that store, its token and `confirmed=true`. On a stale selection, refresh and ask again for a new preview. [Provider limits and acceptance scenario](../../../docs/reminders.md)
+Use `outlook_list_reminders(all_readable=true)` for a combined overview. If the user names one account, pass that account or StoreID instead. Each row identifies its originating store; pass that store explicitly for preview and confirmation. Report the coverage and follow `next_offset`. The default shows visible alerts. Use `mode="all"` to also inspect snoozed and scheduled alerts. Only a non-null `selection` can be previewed. Pass it to `outlook_preview_reminder_action` with the same store and `action="dismiss"` or `action="snooze"`. For snooze supply `delay_minutes` or `until_local` with offset. Match the returned reminder, action, account and target. In explicit-request mode an exact match permits apply with `confirmed="explicit_request"`. Otherwise present the preview and wait. Only a new affirmative reply authorizes `outlook_apply_reminder_action` with that store, its token and `confirmed=true`. On a stale selection, refresh and ask again for a new preview. [Provider limits and acceptance scenario](../../../docs/reminders.md)
 
 ### `outlook_query_due`
 

@@ -183,7 +183,7 @@ def register(mcp, bridge) -> None:
         account: AccountSelector = None,
         store_id: StoreSelector = None,
     ) -> str:
-        """Save one new message in the selected account's Drafts folder after client confirmation."""
+        """Save one new message in the selected account's Drafts folder under the active client approval workflow."""
         data = await bridge.call(
             mail_client.draft_mail, Access.WRITE, account=account, store_id=store_id,
             to=to, subject=subject, body=body, cc=cc, bcc=bcc, html=html,
@@ -206,7 +206,7 @@ def register(mcp, bridge) -> None:
         reply_all: bool = False,
         account: AccountSelector = None,
     ) -> str:
-        """Save one native reply in the selected store's Drafts after client approval."""
+        """Save one native reply in the default delivery store's Drafts under the active client approval workflow."""
         data = await bridge.call(
             mail_client.draft_reply, Access.READ_WRITE, store_id=store_id, account=account,
             entry_id=entry_id, body=body, reply_all=reply_all,
@@ -229,7 +229,7 @@ def register(mcp, bridge) -> None:
         cc: Optional[list[str]] = None,
         account: AccountSelector = None,
     ) -> str:
-        """Save one native forward in the selected store's Drafts after client approval."""
+        """Save one native forward in the default delivery store's Drafts under the active client approval workflow."""
         data = await bridge.call(
             mail_client.draft_forward, Access.READ_WRITE, store_id=store_id, account=account,
             entry_id=entry_id, body=body, to=to, cc=cc,
