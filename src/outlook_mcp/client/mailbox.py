@@ -69,6 +69,10 @@ class Mailbox:
             and _identifier(sender.SmtpAddress) == _identifier(self.smtp_address)
         )
 
+    def require_sender(self, item: Any) -> None:
+        if not self._matches_sender(item.SendUsingAccount):
+            raise OutlookError("Outlook did not bind the outgoing item to the selected account.")
+
     def bind_sender(self, item: Any) -> None:
         """Pin and verify the sending account before saving or dispatching."""
         item.SendUsingAccount = self.account
@@ -79,8 +83,7 @@ class Mailbox:
         dispatch = item._oleobj_
         property_id = dispatch.GetIDsOfNames("SendUsingAccount")
         dispatch.Invoke(property_id, 0, DISPATCH_PROPERTYPUTREF, 0, self.account)
-        if not self._matches_sender(item.SendUsingAccount):
-            raise OutlookError("Outlook did not bind the outgoing item to the selected account.")
+        self.require_sender(item)
 
 
 class MailboxProfile:

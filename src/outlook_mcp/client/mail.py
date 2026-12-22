@@ -360,6 +360,91 @@ def draft_mail(namespace: Any, mailbox: Mailbox, **fields: Any) -> dict[str, Any
     return _save_draft(mailbox, mail, inspector)
 
 
+def _require_draft_location(mailbox: Mailbox, item: Any, drafts_id: str) -> None:
+    parent = item.Parent
+    mailbox.require_store(parent)
+    if parent.EntryID != drafts_id:
+        raise OutlookError("Outlook did not select the account's Drafts folder.")
+    if item.Class != OL_CLASS_MAIL or item.Sent is not False or item.Submitted is not False:
+        raise OutlookError("Outlook could not verify an unsent mail item.")
+
+
+def _save_native_response(
+    namespace: Any, mailbox: Mailbox, draft: Any, *, source_id: str, body: str,
+    to: list[str] | None = None, cc: list[str] | None = None,
+) -> dict[str, Any]:
+    drafts_id = mailbox.default_folder(OL_FOLDER_DRAFTS).EntryID
+    if not isinstance(drafts_id, str) or not drafts_id.strip():
+        raise OutlookError("Outlook could not identify the selected Drafts folder.")
+    _require_draft_location(mailbox, draft, drafts_id)
+    if draft.EntryID:
+        raise OutlookError("Outlook did not create a new response.")
+    mailbox.bind_sender(draft)
+    if to is not None:
+        draft.To = "; ".join(to)
+        draft.CC = "; ".join(cc or [])
+        draft.BCC = ""
+    if body:
+        if draft.BodyFormat == OL_FORMAT_HTML:
+            quoted = draft.HTMLBody
+            tag = re.search(r"<body\b[^>]*>", quoted, re.IGNORECASE)
+            pos = tag.end() if tag else 0
+            note = "<br>".join(_html_escape(line) for line in body.splitlines())
+            draft.HTMLBody = quoted[:pos] + note + "<br><br>" + quoted[pos:]
+        elif draft.BodyFormat == OL_FORMAT_PLAIN:
+            draft.Body = body + "\r\n\r\n" + draft.Body
+        else:
+            raise OutlookError("Cannot prepend text while preserving this Outlook body format.")
+    _require_draft_location(mailbox, draft, drafts_id)
+    mailbox.require_sender(draft)
+    try:
+        draft.Save()
+        entry_id = draft.EntryID
+        if not isinstance(entry_id, str) or not entry_id.strip() or entry_id == source_id:
+            raise OutlookError("Outlook returned no distinct draft identifier.")
+        saved = get_item_by_id(namespace, mailbox, entry_id, OL_CLASS_MAIL)
+        _require_draft_location(mailbox, saved, drafts_id)
+        mailbox.require_sender(saved)
+        if saved.EntryID != entry_id:
+            raise OutlookError("Outlook returned a different item after saving.")
+        return {
+            "status": "saved_to_drafts", "local_outcome": "saved", "sent": False,
+            "source_entry_id": source_id, "entry_id": entry_id,
+            "store_id": mailbox.store_id, "subject": saved.Subject,
+        }
+    except Exception as exc:
+        raise WriteOutcomeUnknown("Cannot confirm the saved response. Inspect Drafts in Outlook.") from exc
+
+
+def _native_response_source(namespace: Any, mailbox: Mailbox, entry_id: str) -> Any:
+    # Save() on a new MailItem can use the profile default folder. Sender
+    # binding alone does not select a destination for this implicit write.
+    if not mailbox.matches_store_id(namespace.DefaultStore.StoreID):
+        raise OutlookError("Cannot safely save a native response outside the profile's default store.")
+    source = get_item_by_id(namespace, mailbox, entry_id, OL_CLASS_MAIL)
+    if source.EntryID != entry_id:
+        raise OutlookError("Outlook returned a different source message.")
+    return source
+
+
+def draft_reply(
+    namespace: Any, mailbox: Mailbox, *, entry_id: str, body: str, reply_all: bool = False,
+) -> dict[str, Any]:
+    source = _native_response_source(namespace, mailbox, entry_id)
+    draft = source.ReplyAll() if reply_all else source.Reply()
+    return _save_native_response(namespace, mailbox, draft, source_id=entry_id, body=body)
+
+
+def draft_forward(
+    namespace: Any, mailbox: Mailbox, *, entry_id: str, to: list[str],
+    body: str = "", cc: list[str] | None = None,
+) -> dict[str, Any]:
+    mailbox.require_smtp_recipients(to + (cc or []))
+    source = _native_response_source(namespace, mailbox, entry_id)
+    return _save_native_response(namespace, mailbox, source.Forward(), source_id=entry_id,
+                                 body=body, to=to, cc=cc)
+
+
 def send_mail(
     namespace: Any,
     mailbox: Mailbox,

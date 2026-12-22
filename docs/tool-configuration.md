@@ -1,6 +1,6 @@
 # Local MCP tool configuration
 
-By default, the server exposes all 36 Outlook tools. To restrict which MCP
+By default, the server exposes all 38 Outlook tools. To restrict which MCP
 operations are advertised and callable, create a **local user-specific JSON**
 configuration file. No repository configuration is required.
 
@@ -175,6 +175,12 @@ the local `entry_id`, `store_id` and `subject`, and `exchange_sync: "unverified"
 If a save or receipt is uncertain, inspect the selected account's Drafts in
 Outlook before considering a retry. Existing clients can continue to use
 `outlook_send_mail(save_only=true)` when that tool is enabled.
+
+For native responses, add `outlook_draft_reply` and/or `outlook_draft_forward` individually to `tools.enabled_tools` and grant the selected account both `accounts.read` and `accounts.write`. Keep `outlook_send_mail`, `outlook_reply_mail` and `outlook_forward_mail` outside the allowlist. Configure client approval for each new tool, restart the server, reconnect and verify the advertised names. Supply the source message's StoreID and EntryID. Expose discovery or source-reading tools separately if the workflow needs them.
+
+Select the profile’s default delivery store for a native draft. Outlook can save new mail to the profile default folder, so the tools reject other stores before creating the native response. [Microsoft’s MailItem.Save reference](https://learn.microsoft.com/en-us/office/vba/api/outlook.mailitem.save)
+
+Outlook must provide a new unsent response in that store's default Drafts folder. The tool checks the parent folder and bound sender before saving, then reopens the saved EntryID in that store to verify the folder, sender and unsent state. If Outlook supplies another folder or the destination cannot be verified, the tool declines the save. After a save with an uncertain outcome, inspect Drafts before issuing a new request.
 
 ## Calendar privacy
 
