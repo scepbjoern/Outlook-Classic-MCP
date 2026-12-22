@@ -55,7 +55,10 @@ For recurring appointments copy scope and original_start from the selected row.
 For an entire series explicitly select scope=series and omit original_start.
 Preview the exact scope, affected meeting and proposed changes for user approval before a write.
 For new mail drafts, preview the account, recipients, subject, body and options.
-After one-time approval, call outlook_draft_mail once to save in that account's Drafts.
+For a reply or forward draft, select the source EntryID and StoreID and preview
+the reply mode or forward recipients, quoted context and included attachments.
+After one-time approval, call the matching tool once: outlook_draft_mail,
+outlook_draft_reply or outlook_draft_forward. Inspect Drafts after an uncertain outcome.
 
 All datetimes are in the USER'S LOCAL timezone with an explicit UTC
 offset (e.g. 2026-06-10T16:33:22+05:00). Present them as-is — do NOT

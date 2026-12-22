@@ -82,11 +82,11 @@ server entry in its MCP config:
 
 ## Tools
 
-36 tools across 11 categories, all prefixed `outlook_*`.
+38 tools across 11 categories, all prefixed `outlook_*`.
 
 | Category       | Tools |
 | -------------- | ----- |
-| Mail           | `list_mails`, `search_mails`, `get_mail`, `draft_mail`, `send_mail`, `reply_mail`, `forward_mail`, `move_mail`, `delete_mail`, `mark_mail`, `save_attachments` |
+| Mail           | `list_mails`, `search_mails`, `get_mail`, `draft_mail`, `draft_reply`, `draft_forward`, `send_mail`, `reply_mail`, `forward_mail`, `move_mail`, `delete_mail`, `mark_mail`, `save_attachments` |
 | Folders        | `list_folders`, `create_folder` |
 | Calendar       | `list_events`, `get_event`, `create_event`, `update_event`, `delete_event`, `respond_event` |
 | Contacts       | `list_contacts`, `search_contacts` (saved contacts + org directory), `get_contact`, `resolve_name` |
@@ -157,7 +157,7 @@ to an individual occurrence or exception before editing any fields.
 
 ### Configure the available tools
 
-By default, all 36 MCP tools are registered. A local, user-specific
+By default, all 38 MCP tools are registered. A local, user-specific
 JSON configuration can restrict whole groups and/or individual tools without
 removing other Outlook functionality. For example:
 

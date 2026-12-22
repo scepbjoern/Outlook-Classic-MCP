@@ -192,6 +192,51 @@ def register(mcp, bridge) -> None:
         return format_response(data, "json")
 
     @mcp.tool(
+        name="outlook_draft_reply",
+        annotations={
+            "title": "Save an unsent Outlook reply", "readOnlyHint": False,
+            "destructiveHint": False, "idempotentHint": False, "openWorldHint": False,
+        },
+    )
+    @safe_call
+    async def outlook_draft_reply(
+        store_id: Annotated[str, Field(min_length=1, description="StoreID of the source message.")],
+        entry_id: Annotated[str, Field(min_length=1, description="EntryID of the source message.")],
+        body: Annotated[str, Field(description="Plain-text response above the native quote.")],
+        reply_all: bool = False,
+        account: AccountSelector = None,
+    ) -> str:
+        """Save one native reply in the selected store's Drafts after client approval."""
+        data = await bridge.call(
+            mail_client.draft_reply, Access.READ_WRITE, store_id=store_id, account=account,
+            entry_id=entry_id, body=body, reply_all=reply_all,
+        )
+        return format_response(data, "json")
+
+    @mcp.tool(
+        name="outlook_draft_forward",
+        annotations={
+            "title": "Save an unsent Outlook forward", "readOnlyHint": False,
+            "destructiveHint": False, "idempotentHint": False, "openWorldHint": False,
+        },
+    )
+    @safe_call
+    async def outlook_draft_forward(
+        store_id: Annotated[str, Field(min_length=1, description="StoreID of the source message.")],
+        entry_id: Annotated[str, Field(min_length=1, description="EntryID of the source message.")],
+        to: Annotated[list[str], Field(min_length=1, description="Forward recipients.")],
+        body: str = "",
+        cc: Optional[list[str]] = None,
+        account: AccountSelector = None,
+    ) -> str:
+        """Save one native forward in the selected store's Drafts after client approval."""
+        data = await bridge.call(
+            mail_client.draft_forward, Access.READ_WRITE, store_id=store_id, account=account,
+            entry_id=entry_id, body=body, to=to, cc=cc,
+        )
+        return format_response(data, "json")
+
+    @mcp.tool(
         name="outlook_send_mail",
         annotations={
             "title": "Send Outlook mail",

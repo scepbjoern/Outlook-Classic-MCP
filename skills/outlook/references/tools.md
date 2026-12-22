@@ -6,7 +6,7 @@ Use the active connection's `tools/list` for available names and input schemas. 
 
 ## Contents
 
-- [Mail](#mail) — list_mails, search_mails, get_mail, draft_mail, send_mail, reply_mail, forward_mail, move_mail, delete_mail, mark_mail, save_attachments
+- [Mail](#mail) — list_mails, search_mails, get_mail, draft_mail, draft_reply, draft_forward, send_mail, reply_mail, forward_mail, move_mail, delete_mail, mark_mail, save_attachments
 - [Folders](#folders) — list_folders, create_folder
 - [Calendar](#calendar) — list_events, get_event, create_event, update_event, delete_event, respond_event
 - [Contacts](#contacts) — list_contacts, search_contacts, get_contact, resolve_name
@@ -83,6 +83,12 @@ message and obtains one-time approval to save. The local receipt contains
 `status: "saved_to_drafts"`, `local_outcome: "saved"`, `entry_id`, `store_id`,
 `subject` and `exchange_sync: "unverified"`.
 
+### `outlook_draft_reply` and `outlook_draft_forward`
+
+Native response drafts support the profile's default delivery store. Both require the source message's `store_id` and `entry_id` and read/write access to that store. An optional `account` must identify the same store. For a reply, supply plain-text `body` and optional `reply_all` (default false). For a forward, supply a nonempty `to` list, optional `cc` and optional plain-text `body`. Use exact SMTP addresses in multi-account profiles. Outlook creates the response with its native conversation, quote and attachments. A note can be prepended to plain text or HTML. Other body formats support an empty note.
+
+Preview the source, recipients, included attachments and new text for one-time approval. The local draft receipt includes `source_entry_id`, the draft's own `entry_id`, `store_id`, `subject`, `sent: false`, `status: "saved_to_drafts"`, `local_outcome: "saved"` and `exchange_sync: "unverified"`. If verification after saving fails, inspect the selected Drafts folder before any new attempt.
+
 ### `outlook_send_mail`
 
 Compose and send a new mail, or save it to Drafts. Has external side effect.
@@ -117,7 +123,7 @@ Reply (or reply-all) to an existing mail. The original message is appended below
 
 **Returns**: `{ status: "sent", reply_all, in_reply_to, subject }`.
 
-This sends immediately. To stage a new message for review, verify the intended recipients and call `outlook_draft_mail` after confirmation.
+This sends immediately. To save a native reply for review, use `outlook_draft_reply` after confirmation.
 
 ### `outlook_forward_mail`
 
