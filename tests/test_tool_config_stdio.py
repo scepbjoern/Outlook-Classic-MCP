@@ -14,7 +14,7 @@ from mcp.client.stdio import get_default_environment, stdio_client
 
 # Independent of the registration table: renaming even one tool needs review.
 MAIL_NAMES = {"outlook_" + name for name in (
-    "list_mails search_mails get_mail draft_mail send_mail reply_mail forward_mail move_mail delete_mail "
+    "list_mails search_mails get_mail draft_mail draft_reply draft_forward send_mail reply_mail forward_mail move_mail delete_mail "
     "mark_mail save_attachments"
 ).split()}
 REMINDER_NAMES = {"outlook_list_reminders", "outlook_preview_reminder_action", "outlook_apply_reminder_action"}
@@ -49,7 +49,7 @@ def test_discovery_and_calls_across_restarts(tmp_path):
     async def exercise():
         async with session_at(tmp_path) as session:
             original = {tool.name: tool for tool in (await session.list_tools()).tools}
-            assert len(original) == 36
+            assert len(original) == 38
             assert original.keys() == REVIEWED_NAMES
             resources = (await session.list_resources()).resources
             config.write_text(json.dumps({"tools": {"disabled_tools": [delete]}}), encoding="utf-8")
@@ -80,6 +80,31 @@ def test_discovery_and_calls_across_restarts(tmp_path):
             denied = await session.call_tool(delete, {"entry_id": "synthetic-id"})
             assert denied.isError and f"Unknown tool: {delete}" in denied.content[0].text
             assert bridge_log.read_text(encoding="utf-8").splitlines() == ["constructed"]
+
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("enabled,required,optional", [
+    ("outlook_draft_reply", {"entry_id", "store_id", "body"}, {"reply_all", "account"}),
+    ("outlook_draft_forward", {"entry_id", "store_id", "to"}, {"body", "cc", "account"}),
+])
+def test_native_draft_only_registration(tmp_path, enabled, required, optional):
+    config = tmp_path / "outlook-classic-mcp" / "config.json"
+    config.parent.mkdir()
+    config.write_text(json.dumps({"version": 2, "tools": {"enabled_tools": [enabled]},
+                                  "accounts": {"read": [], "write": []}}), encoding="utf-8")
+
+    async def exercise():
+        async with session_at(tmp_path) as session:
+            [tool] = (await session.list_tools()).tools
+            assert tool.name == enabled
+            assert tool.annotations.idempotentHint is False
+            assert tool.annotations.readOnlyHint is False
+            assert set(tool.inputSchema["required"]) == required
+            assert set(tool.inputSchema["properties"]) == required | optional
+            for name in ("outlook_send_mail", "outlook_reply_mail", "outlook_forward_mail"):
+                denied = await session.call_tool(name, {})
+                assert denied.isError and "Unknown tool" in denied.content[0].text
 
     asyncio.run(exercise())
 

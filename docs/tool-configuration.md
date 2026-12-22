@@ -2,8 +2,7 @@
 
 For the optional client-directed write policy, see [Approval workflow](approval-workflow.md).
 
-
-By default, the server exposes all 36 Outlook tools. To restrict which MCP
+By default, the server exposes all 38 Outlook tools. To restrict which MCP
 operations are advertised and callable, create a **local user-specific JSON**
 configuration file. No repository configuration is required.
 
@@ -178,6 +177,18 @@ the local `entry_id`, `store_id` and `subject`, and `exchange_sync: "unverified"
 If a save or receipt is uncertain, inspect the selected account's Drafts in
 Outlook before considering a retry. Existing clients can continue to use
 `outlook_send_mail(save_only=true)` when that tool is enabled.
+
+For native responses, add `outlook_draft_reply` and/or `outlook_draft_forward` individually to `tools.enabled_tools` and grant the selected account both `accounts.read` and `accounts.write`. Keep `outlook_send_mail`, `outlook_reply_mail` and `outlook_forward_mail` outside the allowlist. Configure client approval for each new tool, restart the server, reconnect and verify the advertised names. Supply the source message's StoreID and EntryID. Expose discovery or source-reading tools separately if the workflow needs them.
+
+In a profile with two delivery stores, native response drafts are available only for a source in the profile's default delivery store. For a source in the other store, report the limitation and stop before opening the message. Do not switch the source to the default account or substitute a newly composed message.
+
+Outlook's native response methods take the source message and return a new mail item. None accepts a destination folder. For a new item, `Save()` can use the default folder for its type. [Reply](https://learn.microsoft.com/en-us/office/vba/api/outlook.mailitem.reply%28method%29), [ReplyAll](https://learn.microsoft.com/en-us/office/vba/api/outlook.mailitem.replyall%28method%29), [Forward](https://learn.microsoft.com/en-us/office/vba/api/outlook.mailitem.forward%28method%29), [Save](https://learn.microsoft.com/en-us/office/vba/api/outlook.mailitem.save)
+
+Selecting the account's Drafts folder gives the caller a folder reference. The response's `Parent` is read-only, and `SendUsingAccount` selects the sending account. Neither binds the first write to that folder. [Store.GetDefaultFolder](https://learn.microsoft.com/en-us/office/vba/api/outlook.store.getdefaultfolder), [Parent](https://learn.microsoft.com/en-us/office/vba/api/outlook.mailitem.parent), [SendUsingAccount](https://learn.microsoft.com/en-us/office/vba/api/outlook.mailitem.sendusingaccount)
+
+`Move(destination)` specifies the final folder. Microsoft gives no guarantee about where an unsaved response is first persisted during a move, including when the call fails. Moving after a save would already have allowed a write to the default store. Folder-scoped `Items.Add` creates a separate item. Creating an item from an Outlook template also creates a new message and has no documented guarantee of preserving the native response relationship. [Move](https://learn.microsoft.com/en-us/office/vba/api/outlook.mailitem.move), [Items.Add](https://learn.microsoft.com/en-us/office/vba/api/outlook.items.add), [CreateItemFromTemplate](https://learn.microsoft.com/en-us/office/vba/api/outlook.application.createitemfromtemplate)
+
+Outlook must provide a new unsent response in that store's default Drafts folder. The tool checks the parent folder and bound sender before saving, then reopens the saved EntryID in that store to verify the folder, sender and unsent state. If Outlook supplies another folder or the destination cannot be verified, the tool declines the save. After a save with an uncertain outcome, inspect Drafts before issuing a new request.
 
 ## Calendar privacy
 

@@ -53,6 +53,8 @@ For event writes that need separate approval, show the account/calendar, item an
 
 For a new mail draft use `outlook_draft_mail`. When separate approval is needed, show the selected account, To/Cc/Bcc, subject, body, attachments and options. Ask to save this exact draft once. On refusal or silence, stop. After edits, get approval for the revised preview. Submit once and report the local receipt. If the outcome is uncertain, check that account's Drafts in Outlook before retrying. [Draft-only configuration](../../docs/tool-configuration.md#drafts-with-sending-disabled)
 
+For an unsent reply or forward, select the source by StoreID and EntryID. Under the active approval workflow, verify the account, source, reply or reply-all recipients or forward To/Cc, proposed text and included attachments. Only in the default delivery store, call `outlook_draft_reply` or `outlook_draft_forward` once. Outlook supplies the subject and quoted thread. If the required tool is unavailable, report that to the user. An uncertain outcome requires inspection of the selected account's Drafts.
+
 For side effects outside the direct list, confirm the intended target and change, including sending or deleting mail and switching live rules. Recording an RSVP with `send_response=false` also changes state. An interactive client's confirmation covers the shown call. The server independently enforces tool and account policy and has no per-action human approval gate.
 
 Use [tool details](references/tools.md), [mail and other workflows](references/recipes.md) and [Outlook-specific gotchas](references/gotchas.md) as needed. This skill handles individual requests. It provides no scheduler, conflict reconciliation or unattended calendar sync.

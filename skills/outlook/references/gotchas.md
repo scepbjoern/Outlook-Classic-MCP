@@ -51,13 +51,10 @@ Update and delete call Outlook's native Save and Delete on the selected appointm
 Use the advertised dedicated reply-draft tool for a native reply. If unavailable, explain the limitation. If the user requests a standalone draft, build a new message from the verified sender and original subject under the active draft approval workflow.
 
 ```
-to = [verified sender SMTP address]                        # or all of original.to/cc for reply-all
-subject = "Re: " + original.subject                 # don't double-prefix
-body = your_reply + "\n\n" + original.body          # quote manually
-outlook_draft_mail(store_id=store, to=to, subject=subject, body=body)
+outlook_draft_reply(store_id=store, entry_id=original.entry_id, body=your_reply)
 ```
 
-Tell the user the draft is in the Drafts folder for them to review.
+Outlook supplies the reply recipients and quoted context. Use `reply_all=true` only for an approved reply-all. Report the local draft receipt. If the outcome is unknown, inspect the selected Drafts folder before considering another save.
 
 ## Item not found / EntryID errors after a move
 

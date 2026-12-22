@@ -53,12 +53,9 @@ Use `since` if the user wants only today: `since="<today>T00:00:00"`.
 3. outlook_get_mail(store_id=store, entry_id=<id>, include_body=true, response_format="json")
    → read the full body so the reply is on-topic.
 4. Draft the reply text yourself, grounded in step 3's body.
-5. Show the draft to the user and ask "send or save to drafts?".
-6. Either:
-     a) outlook_reply_mail(store_id=store, entry_id=<id>, body=<draft>)         # sends
-     b) Save a new draft via outlook_draft_mail(store_id=store,
-          to=[verified sender SMTP address], subject="Re: <subject>",
-          body=<draft>)
+5. Verify the selected account, original message, reply recipients, attachments and reply text.
+6. Follow the active approval workflow, then save once in the default delivery store:
+   outlook_draft_reply(store_id=store, entry_id=<id>, body=<draft>)
 ```
 
 Why step 3: list/search results carry only a 200-character preview. Replying off the preview produces vague, generic responses.

@@ -54,6 +54,9 @@ Calendar availability-only rows have no item identifiers.
 For recurring appointments copy scope and original_start from the selected row.
 For an entire series explicitly select scope=series and omit original_start.
 {workflow}
+For native reply and forward drafts, verify the source EntryID and StoreID, recipients, quoted context
+and attachments. Use outlook_draft_reply or outlook_draft_forward only in the default delivery store.
+Inspect Drafts after an uncertain outcome.
 
 All datetimes are in the USER'S LOCAL timezone with an explicit UTC
 offset (e.g. 2026-06-10T16:33:22+05:00). Present them as-is — do NOT
